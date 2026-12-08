@@ -31,6 +31,7 @@ public partial class MainWindow : Window
 
         _signaling.StateChanged += OnSignalingStateChanged;
         _signaling.IncomingConnectionRequest += OnIncomingConnectionRequest;
+        _signaling.WaitingForApproval += OnWaitingForApproval;
         _signaling.ConnectionApproved += OnConnectionApproved;
         _signaling.ConnectionRejected += OnConnectionRejected;
         _signaling.HostSessionStarted += OnHostSessionStarted;
@@ -88,10 +89,24 @@ public partial class MainWindow : Window
         });
     }
 
+    private void OnWaitingForApproval(string sessionId)
+    {
+        if (sessionId != _pendingSessionId) return;
+        Dispatcher.BeginInvoke(() =>
+        {
+            ConnectStatusText.Text = "Waiting for partner to approve connection...";
+        });
+    }
+
     private void OnIncomingConnectionRequest(string sessionId, string controllerDeviceId)
     {
         Dispatcher.BeginInvoke(async () =>
         {
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Activate();
+            Topmost = true;
+            Topmost = false;
+
             var res = MessageBox.Show(
                 this,
                 $"Device {FormatId(controllerDeviceId)} is requesting to view and control this computer.\n\nAllow connection?",
@@ -99,11 +114,18 @@ public partial class MainWindow : Window
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
-            await _signaling.RespondConnectionApprovalAsync(new ConnectionApprovalDto(
-                sessionId,
-                res == MessageBoxResult.Yes,
-                res == MessageBoxResult.Yes ? SessionPermissions.All : SessionPermissions.None,
-                res == MessageBoxResult.Yes ? null : "Declined by user."));
+            try
+            {
+                await _signaling.RespondConnectionApprovalAsync(new ConnectionApprovalDto(
+                    sessionId,
+                    res == MessageBoxResult.Yes,
+                    res == MessageBoxResult.Yes ? SessionPermissions.All : SessionPermissions.None,
+                    res == MessageBoxResult.Yes ? null : "Declined by user."));
+            }
+            catch (Exception ex)
+            {
+                StatusText.Text = $"Approval error: {ex.Message}";
+            }
         });
     }
 
@@ -387,13 +409,37 @@ public partial class MainWindow : Window
 
         ConnectButton.IsEnabled = false;
         ConnectStatusText.Text = "Authenticating & requesting session...";
-        _pendingSessionId = Guid.NewGuid().ToString("N");
+        var sid = Guid.NewGuid().ToString("N");
+        _pendingSessionId = sid;
 
-        await _signaling.RequestConnectionAsync(new ConnectionRequestDto(
-            _pendingSessionId,
-            _identity.Current.DeviceId,
-            targetId,
-            password));
+        try
+        {
+            await _signaling.RequestConnectionAsync(new ConnectionRequestDto(
+                sid,
+                _identity.Current.DeviceId,
+                targetId,
+                password));
+
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(35_000);
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    if (_pendingSessionId == sid && !ConnectButton.IsEnabled)
+                    {
+                        _pendingSessionId = null;
+                        ConnectButton.IsEnabled = true;
+                        ConnectStatusText.Text = "Connection request timed out (no response from partner).";
+                    }
+                });
+            });
+        }
+        catch (Exception ex)
+        {
+            _pendingSessionId = null;
+            ConnectButton.IsEnabled = true;
+            ConnectStatusText.Text = $"Connection error: {ex.Message}";
+        }
     }
 
     private async void StopSharingButton_Click(object sender, RoutedEventArgs e)

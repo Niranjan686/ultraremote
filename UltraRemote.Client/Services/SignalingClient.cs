@@ -12,6 +12,7 @@ public sealed class SignalingClient : IAsyncDisposable
 
     public event Action<string>? StateChanged;
     public event Action<string, string>? IncomingConnectionRequest;
+    public event Action<string>? WaitingForApproval;
     public event Action<string, string, SessionPermissions>? ConnectionApproved;
     public event Action<string, string>? ConnectionRejected;
     public event Action<string, string, SessionPermissions>? HostSessionStarted;
@@ -56,6 +57,9 @@ public sealed class SignalingClient : IAsyncDisposable
 
         hub.On<IncomingRequestPayload>("IncomingConnectionRequest", p =>
             IncomingConnectionRequest?.Invoke(p.SessionId, p.ControllerDeviceId));
+
+        hub.On<string>("WaitingForApproval", sid =>
+            WaitingForApproval?.Invoke(sid));
 
         hub.On<ApprovedPayload>("ConnectionApproved", p =>
             ConnectionApproved?.Invoke(p.SessionId, p.HostDeviceId, p.GrantedPermissions));

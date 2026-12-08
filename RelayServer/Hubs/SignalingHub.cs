@@ -132,6 +132,8 @@ public sealed class SignalingHub(AppDataStore store) : Hub
             req.SessionId,
             req.ControllerDeviceId
         });
+
+        await Clients.Caller.SendAsync("WaitingForApproval", req.SessionId);
     }
 
     public async Task RespondConnectionApproval(ConnectionApprovalDto approval)
