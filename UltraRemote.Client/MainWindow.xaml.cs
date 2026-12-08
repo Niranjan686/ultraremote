@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     private int _jpegQuality = 70;
     private bool _passwordVisible;
     private string _currentPassword = "";
+    private string _serverBaseUrl = "https://ultraremote.onrender.com";
 
     public MainWindow()
     {
@@ -47,7 +48,8 @@ public partial class MainWindow : Window
     {
         try
         {
-            var serverUrl = ServerUrlBox.Text.Trim();
+            _serverBaseUrl = ServerUrlBox.Text.Trim();
+            var serverUrl = _serverBaseUrl;
             StatusText.Text = "Registering permanent device identity...";
             StatusDot.Fill = new SolidColorBrush(Color.FromRgb(232, 119, 10));
 
@@ -138,7 +140,7 @@ public partial class MainWindow : Window
 
         try
         {
-            var iceServers = await _identity.GetIceServersAsync(ServerUrlBox.Text.Trim());
+            var iceServers = await _identity.GetIceServersAsync(_serverBaseUrl);
             var peer = new WebRtcPeerService(_signaling, sessionId, hostDeviceId, isOfferer: true);
             await peer.InitializeAsync(iceServers);
 
@@ -183,7 +185,7 @@ public partial class MainWindow : Window
 
         try
         {
-            var iceServers = await _identity.GetIceServersAsync(ServerUrlBox.Text.Trim());
+            var iceServers = await _identity.GetIceServersAsync(_serverBaseUrl);
             _hostPeer = new WebRtcPeerService(_signaling, sessionId, controllerDeviceId, isOfferer: false);
             _hostFileTransfer = new ChunkedFileTransferService((pkt, ct) => _hostPeer.SendFilePacketWithBackpressureAsync(pkt, ct));
 
