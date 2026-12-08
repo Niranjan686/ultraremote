@@ -1,8 +1,7 @@
 services:
   - type: web
-    name: ultraremote-relay
+    name: ultraremote
     runtime: docker
-    rootDir: ultraviewer_clone
     dockerfilePath: ./RelayServer/Dockerfile
     plan: free
     healthCheckPath: /
