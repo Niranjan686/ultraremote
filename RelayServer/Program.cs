@@ -31,16 +31,79 @@ app.UseWebSockets(new WebSocketOptions
 
 var relay = new RelayHub();
 
-app.MapGet("/", () => Results.Ok(new
+var downloadUrl = Environment.GetEnvironmentVariable("DOWNLOAD_EXE_URL")
+    ?? "https://github.com/Niranjan686/ultraremote/releases/latest/download/UltraRemote.Client.exe";
+var downloadPath = Environment.GetEnvironmentVariable("DOWNLOAD_EXE_PATH")
+    ?? Path.Combine(AppContext.BaseDirectory, "downloads", "UltraRemote.Client.exe");
+
+app.MapGet("/health", () => Results.Ok(new
 {
     service = "UltraRemote Signaling & API Server",
     storage = "Application JSON File Store",
     status = "running",
     signalRHub = "/hubs/signaling",
     webSocketRelay = "/ws",
+    downloadUrl = "/download",
     activeLegacyClients = relay.ClientCount,
     activeLegacySessions = relay.SessionCount
 }));
+
+app.MapGet("/", (HttpContext ctx) =>
+{
+    var accept = ctx.Request.Headers.Accept.ToString();
+    if (!accept.Contains("text/html", StringComparison.OrdinalIgnoreCase))
+    {
+        return Results.Ok(new
+        {
+            service = "UltraRemote Signaling & API Server",
+            storage = "Application JSON File Store",
+            status = "running",
+            signalRHub = "/hubs/signaling",
+            webSocketRelay = "/ws",
+            downloadUrl = "/download"
+        });
+    }
+
+    const string html = """
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SCANiD Remote Support - Download</title>
+  <style>
+    body { margin:0; font-family: Segoe UI, Arial, sans-serif; background:#FAF5F9; color:#3B0D2C; display:flex; min-height:100vh; align-items:center; justify-content:center; }
+    .card { background:#fff; border:1px solid #E6D2DF; border-top:4px solid #9E1B73; border-radius:12px; padding:36px; max-width:460px; width:90%; text-align:center; box-shadow:0 8px 24px rgba(59,13,44,0.08); }
+    h1 { margin:0 0 8px; font-size:24px; color:#9E1B73; }
+    p { margin:0 0 24px; color:#6B4C62; font-size:14px; line-height:1.5; }
+    .btn { display:inline-block; background:#9E1B73; color:#fff; text-decoration:none; font-weight:600; padding:14px 26px; border-radius:8px; font-size:15px; }
+    .btn:hover { background:#7D145A; }
+    .tag { display:inline-block; background:#FFF4E8; color:#C45D00; border:1px solid #E8770A; border-radius:12px; padding:4px 12px; font-size:12px; font-weight:600; margin-bottom:14px; }
+    .foot { margin-top:20px; font-size:12px; color:#8C6D82; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="tag">SCANiD SYSTEMS PVT. LTD.</div>
+    <h1>SCANiD Remote Support</h1>
+    <p>Download the standalone Windows (64-bit) client to share your screen or connect to a partner.</p>
+    <a class="btn" href="/download">Download for Windows (.exe)</a>
+    <div class="foot">Relay Server Status: Online</div>
+  </div>
+</body>
+</html>
+""";
+    return Results.Content(html, "text/html");
+});
+
+app.MapGet("/download", () =>
+{
+    if (File.Exists(downloadPath))
+    {
+        return Results.File(downloadPath, "application/octet-stream", "SCANiD-Remote-Support.exe");
+    }
+    return Results.Redirect(downloadUrl, permanent: false);
+});
 
 app.MapControllers();
 app.MapHub<SignalingHub>("/hubs/signaling");
