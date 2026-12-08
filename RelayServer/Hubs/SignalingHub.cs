@@ -242,6 +242,22 @@ public sealed class SignalingHub(AppDataStore store) : Hub
         }
     }
 
+    public async Task SendPeerReady(string sessionId, string targetDeviceId)
+    {
+        if (DeviceToConnection.TryGetValue(targetDeviceId, out var connId))
+        {
+            await Clients.Client(connId).SendAsync("ReceivePeerReady", sessionId);
+        }
+    }
+
+    public async Task RelaySessionData(string sessionId, string targetDeviceId, string channel, byte[] data)
+    {
+        if (DeviceToConnection.TryGetValue(targetDeviceId, out var connId))
+        {
+            await Clients.Client(connId).SendAsync("ReceiveRelayData", sessionId, channel, data);
+        }
+    }
+
     public async Task UpdateConnectionMode(string sessionId, string mode)
     {
         await store.WriteAsync(state =>

@@ -143,6 +143,7 @@ public partial class MainWindow : Window
             var iceServers = await _identity.GetIceServersAsync(_serverBaseUrl);
             var peer = new WebRtcPeerService(_signaling, sessionId, hostDeviceId, isOfferer: true);
             await peer.InitializeAsync(iceServers);
+            _ = Task.Delay(1200).ContinueWith(_ => peer.StartOfferAsync());
 
             await Dispatcher.InvokeAsync(() =>
             {
@@ -194,6 +195,7 @@ public partial class MainWindow : Window
             _hostPeer.Connected += StartAdaptiveHostStream;
 
             await _hostPeer.InitializeAsync(iceServers);
+            await _signaling.SendPeerReadyAsync(sessionId, controllerDeviceId);
 
             await Dispatcher.InvokeAsync(() =>
             {
