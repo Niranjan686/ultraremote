@@ -1,0 +1,242 @@
+<Window x:Class="UltraRemote.Client.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SCANiD Remote Support"
+        Width="860"
+        Height="560"
+        MinWidth="780"
+        MinHeight="500"
+        Background="#FAF5F9"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="72" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="66" />
+            <RowDefinition Height="32" />
+        </Grid.RowDefinitions>
+
+        <!-- Header with SCANiD Logo -->
+        <Border Grid.Row="0" Background="White" BorderBrush="#9E1B73" BorderThickness="0,0,0,3" Padding="20,6">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
+                    <Image Source="pack://application:,,,/Assets/scanid-logo.png"
+                           Height="54"
+                           Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Margin="0,0,12,0" />
+                    <Border Background="#FFF4E8" BorderBrush="#E8770A" BorderThickness="1" CornerRadius="12" Padding="10,4" VerticalAlignment="Center">
+                        <TextBlock Text="Remote Support" Foreground="#C45D00" FontWeight="SemiBold" FontSize="11" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right">
+                    <TextBlock Text="Server:" Foreground="#6B4C62" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox x:Name="ServerUrlBox"
+                             Text="https://ultraremote.onrender.com"
+                             Width="220"
+                             Height="30"
+                             VerticalContentAlignment="Center"
+                             Padding="8,0"
+                             Background="#FAF5F9"
+                             Foreground="#3B0D2C"
+                             BorderBrush="#D8BFD0"
+                             Margin="0,0,8,0" />
+                    <Button Content="Reconnect"
+                            Click="ReconnectButton_Click"
+                            Style="{StaticResource SecondaryButton}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Two-Column Content -->
+        <Grid Grid.Row="1" Margin="20,18,20,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Section 1: Your Computer -->
+            <Border Grid.Column="0" Background="White" CornerRadius="10" BorderBrush="#E6D2DF" BorderThickness="1" Padding="20">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <Border Width="4" Height="18" CornerRadius="2" Background="#E8770A" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Your Computer" FontSize="17" FontWeight="Bold" Foreground="#3B0D2C" />
+                    </StackPanel>
+                    <TextBlock Text="Permanent Device ID &amp; password for incoming support sessions."
+                               Foreground="#7A5C71"
+                               FontSize="12"
+                               Margin="0,0,0,14" />
+
+                    <TextBlock Text="Permanent Device ID" FontSize="12" FontWeight="SemiBold" Foreground="#5E3C54" Margin="0,0,0,4" />
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="MyIdBox"
+                                 Text="Registering..."
+                                 IsReadOnly="True"
+                                 FontFamily="Consolas"
+                                 FontSize="20"
+                                 FontWeight="Bold"
+                                 Foreground="#9E1B73"
+                                 Background="#FAF5F9"
+                                 BorderBrush="#D8BFD0"
+                                 Padding="10,6" />
+                        <Button Grid.Column="2"
+                                Content="Copy ID"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="CopyIdButton_Click" />
+                    </Grid>
+
+                    <TextBlock Text="Password" FontSize="12" FontWeight="SemiBold" Foreground="#5E3C54" Margin="0,0,0,4" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="MyPasswordVisibleBox"
+                                 Visibility="Collapsed"
+                                 FontFamily="Consolas"
+                                 FontSize="17"
+                                 FontWeight="Bold"
+                                 Foreground="#3B0D2C"
+                                 Background="#FAF5F9"
+                                 BorderBrush="#D8BFD0"
+                                 Padding="10,6" />
+                        <PasswordBox x:Name="MyPasswordHiddenBox"
+                                     FontSize="16"
+                                     Foreground="#3B0D2C"
+                                     Background="#FAF5F9"
+                                     BorderBrush="#D8BFD0"
+                                     Padding="10,6" />
+                        <Button Grid.Column="2"
+                                x:Name="TogglePasswordBtn"
+                                Content="Show"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="TogglePasswordBtn_Click" />
+                        <Button Grid.Column="4"
+                                Content="Copy"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="CopyPasswordButton_Click" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Content="Change Password"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="ChangePasswordButton_Click"
+                                Margin="0,0,8,0" />
+                        <Button Content="Temp Password (30m)"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="TempPasswordButton_Click" />
+                    </StackPanel>
+
+                    <Border x:Name="HostSessionBanner"
+                            Visibility="Collapsed"
+                            Background="#FFF4E8"
+                            BorderBrush="#E8770A"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right"
+                                    Content="Disconnect"
+                                    Click="StopSharingButton_Click"
+                                    Background="#DC2626"
+                                    Foreground="White"
+                                    FontWeight="SemiBold"
+                                    Padding="10,5"
+                                    BorderThickness="0"
+                                    Cursor="Hand" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Remote User Connected" FontWeight="Bold" Foreground="#9A3412" FontSize="12.5" />
+                                <TextBlock x:Name="ViewerPartnerText" Text="Active session" Foreground="#C45D00" FontSize="11.5" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Section 2: Remote Computer -->
+            <Border Grid.Column="2" Background="White" CornerRadius="10" BorderBrush="#E6D2DF" BorderThickness="1" Padding="20">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <Border Width="4" Height="18" CornerRadius="2" Background="#9E1B73" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Remote Computer" FontSize="17" FontWeight="Bold" Foreground="#3B0D2C" />
+                    </StackPanel>
+                    <TextBlock Text="Enter partner's permanent ID and password to connect via WebRTC."
+                               Foreground="#7A5C71"
+                               FontSize="12"
+                               Margin="0,0,0,14" />
+
+                    <TextBlock Text="Partner ID" FontSize="12" FontWeight="SemiBold" Foreground="#5E3C54" Margin="0,0,0,4" />
+                    <TextBox x:Name="PartnerIdBox"
+                             FontFamily="Consolas"
+                             FontSize="18"
+                             Foreground="#3B0D2C"
+                             BorderBrush="#D8BFD0"
+                             Padding="10,7"
+                             Margin="0,0,0,12" />
+
+                    <TextBlock Text="Partner Password" FontSize="12" FontWeight="SemiBold" Foreground="#5E3C54" Margin="0,0,0,4" />
+                    <PasswordBox x:Name="PartnerPasswordBox"
+                                 FontSize="16"
+                                 Foreground="#3B0D2C"
+                                 BorderBrush="#D8BFD0"
+                                 Padding="10,7"
+                                 Margin="0,0,0,16" />
+
+                    <Button x:Name="ConnectButton"
+                            Content="Connect"
+                            Style="{StaticResource PrimaryButton}"
+                            Click="ConnectButton_Click"
+                            Height="40" />
+
+                    <TextBlock x:Name="ConnectStatusText"
+                               Text=""
+                               Foreground="#DC2626"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Section 3: Quick Actions -->
+        <Border Grid.Row="2" Margin="20,0,20,10" Background="White" CornerRadius="8" BorderBrush="#E6D2DF" BorderThickness="1" Padding="14,8">
+            <DockPanel LastChildFill="False">
+                <TextBlock Text="Quick Actions:" FontWeight="SemiBold" Foreground="#5E3C54" VerticalAlignment="Center" Margin="0,0,14,0" DockPanel.Dock="Left" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
+                    <Button Content="Chat" Style="{StaticResource SecondaryButton}" Click="QuickChat_Click" Margin="0,0,8,0" />
+                    <Button Content="File Transfer" Style="{StaticResource SecondaryButton}" Click="QuickFileTransfer_Click" Margin="0,0,8,0" />
+                    <Button Content="Settings" Style="{StaticResource SecondaryButton}" Click="QuickSettings_Click" Margin="0,0,8,0" />
+                    <Button Content="Connection History" Style="{StaticResource SecondaryButton}" Click="QuickHistory_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Bottom Status Bar -->
+        <Border Grid.Row="3" Background="#3B0D2C" Padding="18,0">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
+                    <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#E8770A" Margin="0,0,8,0" />
+                    <TextBlock x:Name="StatusText" Text="Initializing..." Foreground="White" FontSize="12" />
+                </StackPanel>
+                <TextBlock Text="SCANiD SYSTEMS PVT. LTD."
+                           Foreground="#E6B8D6"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           DockPanel.Dock="Right" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

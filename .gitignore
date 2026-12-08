@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+.appdata/
+.dotnet/
+publish/
+App_Data/
+msi/tools/
+msi/tools-v5/
+installer/stage/
+installer/tmp/
+*.user
+*.exe
+*.msi
+*.zip
+*.pdb
+*.wixpdb

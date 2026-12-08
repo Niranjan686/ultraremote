@@ -1,0 +1,49 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="SCANiD Remote Support"
+           Manufacturer="SCANiD SYSTEMS PVT. LTD."
+           Version="1.0.0.0"
+           UpgradeCode="7B4C2A1E-9E1B-4D73-E877-10A2B3C4D5E6"
+           Scope="perUser">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="SCANiDRemoteSupport" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="SCANiD Remote Support" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="A1B2C3D4-9E1B-4D73-8877-010203040506">
+        <File Id="UltraRemoteExe"
+              Source="ultraviewer_clone\publish\client-standalone\UltraRemote.Client.exe"
+              KeyPath="yes" />
+
+        <Shortcut Id="StartMenuShortcut"
+                  Directory="ApplicationProgramsFolder"
+                  Name="SCANiD Remote Support"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Advertise="no"
+                  Target="[INSTALLFOLDER]UltraRemote.Client.exe" />
+
+        <Shortcut Id="DesktopShortcut"
+                  Directory="DesktopFolder"
+                  Name="SCANiD Remote Support"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Advertise="no"
+                  Target="[INSTALLFOLDER]UltraRemote.Client.exe" />
+
+        <RemoveFolder Id="RemoveProgramsFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="ProductFeature" Title="SCANiD Remote Support" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+  </Package>
+</Wix>

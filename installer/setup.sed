@@ -1,0 +1,40 @@
+[Version]
+Class=IEXPRESS
+SEDVersion=3
+[Options]
+PackagePurpose=InstallApp
+ShowInstallProgramWindow=0
+HideExtractAnimation=0
+UseLongFileName=1
+InsideCompressed=0
+CAB_FixedSize=0
+CAB_ResvCodeSigning=0
+RebootMode=N
+InstallPrompt=Install SCANiD Remote Support on this computer?
+DisplayLicense=
+FinishMessage=
+TargetName=C:\Users\shiva\Documents\antigravity\lively-nobel\ultraviewer_clone\publish\SCANiD-Remote-Setup.exe
+FriendlyName=SCANiD Remote Support Setup
+AppLaunched=cmd /c install.cmd
+PostInstallCmd=<None>
+AdminQuietInstCmd=
+UserQuietInstCmd=
+SourceFiles=SourceFiles
+[SourceFiles]
+SourceFiles0=C:\Users\shiva\Documents\antigravity\lively-nobel\ultraviewer_clone\installer\stage
+[SourceFiles0]
+%FILE0%=
+%FILE1%=
+%FILE2%=
+%FILE3%=
+%FILE4%=
+%FILE5%=
+%FILE6%=
+[Strings]
+FILE0=UltraRemote.Client.exe
+FILE1=UltraRemote.Client.dll
+FILE2=UltraRemote.Client.deps.json
+FILE3=UltraRemote.Client.runtimeconfig.json
+FILE4=install.ps1
+FILE5=install.cmd
+FILE6=uninstall.cmd

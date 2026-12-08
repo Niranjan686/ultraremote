@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>SCANiD-Remote-Setup</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\UltraRemote.Client\Assets\scanid-logo.png" Link="Assets\scanid-logo.png" />
+    <EmbeddedResource Include="..\publish\client-standalone\UltraRemote.Client.exe" LogicalName="payload.UltraRemote.Client.exe" />
+    <EmbeddedResource Include="..\installer\uninstall.cmd" LogicalName="payload.uninstall.cmd" />
+  </ItemGroup>
+</Project>
