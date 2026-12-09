@@ -3,27 +3,13 @@ using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using RelayServer.Data;
-using RelayServer.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5050";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
-builder.Services.AddSingleton<AppDataStore>();
-builder.Services.AddControllers();
-builder.Services.AddSignalR(options =>
-{
-    options.EnableDetailedErrors = true;
-    options.MaximumReceiveMessageSize = 8 * 1024 * 1024;
-});
-
 var app = builder.Build();
-
-// Ensure AppDataStore initializes on startup
-_ = app.Services.GetRequiredService<AppDataStore>();
-
 app.UseWebSockets(new WebSocketOptions
 {
     KeepAliveInterval = TimeSpan.FromSeconds(20)
@@ -38,14 +24,12 @@ var downloadPath = Environment.GetEnvironmentVariable("DOWNLOAD_EXE_PATH")
 
 app.MapGet("/health", () => Results.Ok(new
 {
-    service = "UltraRemote Signaling & API Server",
-    storage = "Application JSON File Store",
+    service = "UltraRemote RelayServer",
     status = "running",
-    signalRHub = "/hubs/signaling",
     webSocketRelay = "/ws",
     downloadUrl = "/download",
-    activeLegacyClients = relay.ClientCount,
-    activeLegacySessions = relay.SessionCount
+    activeClients = relay.ClientCount,
+    activeSessions = relay.SessionCount
 }));
 
 app.MapGet("/", (HttpContext ctx) =>
@@ -55,12 +39,10 @@ app.MapGet("/", (HttpContext ctx) =>
     {
         return Results.Ok(new
         {
-            service = "UltraRemote Signaling & API Server",
-            storage = "Application JSON File Store",
+            service = "UltraRemote RelayServer",
             status = "running",
-            signalRHub = "/hubs/signaling",
-            webSocketRelay = "/ws",
-            downloadUrl = "/download"
+            activeClients = relay.ClientCount,
+            activeSessions = relay.SessionCount
         });
     }
 
@@ -88,7 +70,7 @@ app.MapGet("/", (HttpContext ctx) =>
     <h1>SCANiD Remote Support</h1>
     <p>Download the standalone Windows (64-bit) client to share your screen or connect to a partner.</p>
     <a class="btn" href="/download">Download for Windows (.exe)</a>
-    <div class="foot">Relay Server Status: Online</div>
+    <div class="foot">Relay Server Status: Online (wss://)</div>
   </div>
 </body>
 </html>
@@ -104,9 +86,6 @@ app.MapGet("/download", () =>
     }
     return Results.Redirect(downloadUrl, permanent: false);
 });
-
-app.MapControllers();
-app.MapHub<SignalingHub>("/hubs/signaling");
 
 app.Map("/ws", async context =>
 {

@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using UltraRemote.Core.Models;
 
 namespace UltraRemote.Client.Services;
 
@@ -90,9 +89,6 @@ public static class InputInjector
         public uint time;
         public IntPtr dwExtraInfo;
     }
-
-    public static void Inject(RemoteInputDto ev) =>
-        Inject(new RemoteInputEvent(ev.Kind, ev.X, ev.Y, ev.Button, ev.Delta, ev.Vk));
 
     public static void Inject(RemoteInputEvent ev)
     {
